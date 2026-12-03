@@ -1,0 +1,100 @@
+{
+  "masterRatio": "16:10",
+  "masterSize": [
+    1920,
+    1200
+  ],
+  "bleed": 0.15,
+  "viewBox": "-288 -180 2496 1560",
+  "cameraOriginPercent": [
+    61.62,
+    59.62
+  ],
+  "hingePercent": [
+    61.62,
+    74.36
+  ],
+  "laptopCenterXPercentOfFrame": 65.1,
+  "screenRectPercentOfFrame": {
+    "left": 46.46,
+    "top": 44.83,
+    "width": 37.29,
+    "height": 35.33
+  },
+  "horizonPercentOfFrame": 46.67,
+  "placeholder": true,
+  "layers": [
+    {
+      "file": "00-sky.svg",
+      "role": "Ciel nocturne, opaque, étoiles",
+      "z": "0-9 (monde)",
+      "depth": 0.08,
+      "viewBox": "-288 -720 2496 2100",
+      "anchor": "haut hors-cadre (bleed haut +45 %), horizon y=560",
+      "alpha": "opaque"
+    },
+    {
+      "file": "10-sea.svg",
+      "role": "Mer et côte lointaine, lumières lointaines",
+      "z": "0-9",
+      "depth": 0.22,
+      "viewBox": "-288 -180 2496 1560",
+      "anchor": "horizon y=560 (46,7 %)",
+      "alpha": "haut transparent"
+    },
+    {
+      "file": "20-midground.svg",
+      "role": "Baie vitrée, terrasse, plan du bureau, mug",
+      "z": "0-9",
+      "depth": 0.5,
+      "viewBox": "-288 -180 2496 1560",
+      "anchor": "bord du bureau y=905, bas plein",
+      "alpha": "haut transparent"
+    },
+    {
+      "file": "30-laptop-base.svg",
+      "role": "Laptop, clavier et tranche (objet héros)",
+      "z": "0-9",
+      "depth": 1.0,
+      "viewBox": "-288 -180 2496 1560",
+      "anchor": "centre bas x=1250, y=1080",
+      "alpha": "isolé, marge >= 15 %"
+    },
+    {
+      "file": "31-laptop-lid.svg",
+      "role": "Laptop, couvercle/écran (rotateX)",
+      "z": "0-9",
+      "depth": 1.0,
+      "viewBox": "-288 -180 2496 1560",
+      "anchor": "charnière x=1250, y=980 ; écran x892-1608 y538-962",
+      "alpha": "isolé"
+    },
+    {
+      "file": "40-occluder-left.svg",
+      "role": "Rideau gauche (s'écarte)",
+      "z": "0-9",
+      "depth": 1.35,
+      "viewBox": "-288 -180 2496 1560",
+      "anchor": "bord intérieur x=200",
+      "alpha": "transparent à droite"
+    },
+    {
+      "file": "41-occluder-right.svg",
+      "role": "Rideau droit (s'écarte)",
+      "z": "0-9",
+      "depth": 1.35,
+      "viewBox": "-288 -180 2496 1560",
+      "anchor": "bord intérieur x=1720",
+      "alpha": "transparent à gauche"
+    },
+    {
+      "file": "50-vignette.svg",
+      "role": "Vignette de cadrage, plein cadre",
+      "z": "10-19",
+      "depth": 0,
+      "viewBox": "-288 -180 2496 1560",
+      "anchor": "centre (960,600)",
+      "alpha": "centre transparent"
+    }
+  ]
+}

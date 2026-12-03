@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Gestion de membres — Démo web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="demo.css?v=3"/>
+<script src="demo.js?v=3"></script>
+</head>
+<body>
+<div class="topbar"><a class="back" href="../../index.php#projets">← Retour au portfolio</a><span class="title">👥 Gestion de membres</span><button type="button" class="theme-btn" id="themeToggle" aria-label="Changer de thème"></button></div>
+<div class="notice">Version web de mon TP PHP orienté objet : un <em>Client</em> est un <em>Membre</em> avec une adresse (héritage), les identifiants sont attribués comme en base (auto-incrément) et le login et le mot de passe sont obligatoires. Aucun mot de passe n'est affiché ni envoyé : tout reste dans votre navigateur.</div>
+<div class="wrap">
+  <div class="grid" style="margin-bottom:1rem">
+    <div class="card"><div class="big" id="nbM">0</div><div class="lbl">Membres (Membre::$nbMembres)</div></div>
+    <div class="card"><div class="big" id="nbC">0</div><div class="lbl">dont clients</div></div>
+  </div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Rechercher (nom, login, ville)…" aria-label="Rechercher" style="flex:1;min-width:200px"/>
+    <button class="btn" id="reset">Réinitialiser la démo</button>
+    <button class="btn pri" id="add">+ Nouveau membre</button>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Id</th><th>Nom</th><th>Login</th><th>Type</th><th>Adresse</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="form"><h3 id="dtitle"></h3>
+  <label for="f-login">Login *</label><input id="f-login" required maxlength="30"/>
+  <label for="f-passe">Mot de passe *</label><input id="f-passe" type="password" maxlength="40" autocomplete="new-password"/>
+  <label for="f-nom">Nom</label><input id="f-nom" maxlength="30"/>
+  <label for="f-prenom">Prénom</label><input id="f-prenom" maxlength="30"/>
+  <label for="f-type">Type</label><select id="f-type"><option value="membre">Membre</option><option value="client">Client (avec adresse)</option></select>
+  <div id="adr">
+    <label for="f-rue">Rue</label><input id="f-rue" maxlength="60"/>
+    <label for="f-cp">Code postal</label><input id="f-cp" maxlength="5" inputmode="numeric" pattern="[0-9]{0,5}"/>
+    <label for="f-ville">Ville</label><input id="f-ville" maxlength="40"/>
+  </div>
+  <p id="err" class="lbl" style="color:var(--bad);margin-top:.6rem"></p>
+  <div class="actions"><button type="button" class="btn" id="cancel">Annuler</button><button class="btn pri" type="submit">Enregistrer</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var KEY='demo_membres_v1',$=function(i){return document.getElementById(i)};
+  var seed=[
+    {id:1,login:'mcuenca',nom:'Cuenca',prenom:'Mathieu',type:'membre',rue:'',cp:'',ville:''},
+    {id:2,login:'lmartin',nom:'Martin',prenom:'Léa',type:'client',rue:'12 rue des Lilas',cp:'34410',ville:'Sérignan'},
+    {id:3,login:'hdurand',nom:'Durand',prenom:'Hugo',type:'client',rue:'8 avenue de la Gare',cp:'34500',ville:'Béziers'}
+  ];
+  var db,editId=null;
+  function load(){try{db=JSON.parse(localStorage.getItem(KEY));}catch(e){} if(!Array.isArray(db))db=JSON.parse(JSON.stringify(seed));}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
+  function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;}
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},1800);}
+  function render(){
+    var q=$('q').value.trim().toLowerCase(),tb=$('rows');tb.textContent='';
+    var l=db.filter(function(m){return !q||[m.nom,m.prenom,m.login,m.ville].join(' ').toLowerCase().indexOf(q)>-1});
+    if(!l.length){var r=el('tr'),d=el('td','Aucun membre.','empty');d.colSpan=6;r.appendChild(d);tb.appendChild(r);}
+    l.forEach(function(m){
+      var r=el('tr');r.appendChild(el('td',m.id));r.appendChild(el('td',(m.prenom+' '+m.nom).trim()||'—'));r.appendChild(el('td',m.login));
+      var t=el('td');t.appendChild(el('span',m.type==='client'?'Client':'Membre','pill '+(m.type==='client'?'gold':'')));r.appendChild(t);
+      r.appendChild(el('td',m.type==='client'?[m.rue,m.cp,m.ville].filter(Boolean).join(', '):'—'));
+      var a=el('td');a.style.whiteSpace='nowrap';
+      var e=el('button','Modifier','btn sm');e.onclick=function(){openDlg(m.id)};
+      var s=el('button','Supprimer','btn sm danger');s.style.marginLeft='.4rem';s.onclick=function(){if(confirm('Supprimer '+m.login+' ?')){db=db.filter(function(x){return x.id!==m.id});save();render();toast('Membre supprimé');}};
+      a.appendChild(e);a.appendChild(s);r.appendChild(a);tb.appendChild(r);
+    });
+    $('nbM').textContent=db.length;$('nbC').textContent=db.filter(function(m){return m.type==='client'}).length;
+  }
+  function toggleAdr(){$('adr').style.display=$('f-type').value==='client'?'block':'none';}
+  function openDlg(id){
+    editId=id;$('err').textContent='';
+    var m=id?db.filter(function(x){return x.id===id})[0]:{login:'',nom:'',prenom:'',type:'membre',rue:'',cp:'',ville:''};
+    $('dtitle').textContent=id?'Modifier le membre':'Nouveau membre';
+    $('f-login').value=m.login;$('f-passe').value='';$('f-passe').placeholder=id?'(inchangé)':'';$('f-nom').value=m.nom;$('f-prenom').value=m.prenom;$('f-type').value=m.type;
+    $('f-rue').value=m.rue;$('f-cp').value=m.cp;$('f-ville').value=m.ville;toggleAdr();$('dlg').showModal();
+  }
+  $('f-type').onchange=toggleAdr;
+  $('form').addEventListener('submit',function(ev){
+    var login=$('f-login').value.trim(),passe=$('f-passe').value;
+    if(!login||(!editId&&!passe)){ev.preventDefault();$('err').textContent='Exception : le login et le mot de passe sont obligatoires.';return;}
+    var o={login:login,nom:$('f-nom').value.trim(),prenom:$('f-prenom').value.trim(),type:$('f-type').value,rue:'',cp:'',ville:''};
+    if(o.type==='client'){o.rue=$('f-rue').value.trim();o.cp=$('f-cp').value.replace(/\D/g,'').slice(0,5);o.ville=$('f-ville').value.trim();}
+    if(editId){db.forEach(function(x){if(x.id===editId)Object.assign(x,o)});toast('Membre modifié');}
+    else{o.id=db.reduce(function(m,x){return Math.max(m,x.id)},0)+1;db.push(o);toast('Membre créé (id '+o.id+')');}
+    save();render();
+  });
+  $('cancel').onclick=function(){$('dlg').close()};
+  $('add').onclick=function(){openDlg(null)};
+  $('reset').onclick=function(){db=JSON.parse(JSON.stringify(seed));save();render();toast('Démo réinitialisée');};
+  $('q').addEventListener('input',render);
+  load();render();
+})();
+</script>
+</body>
+</html>

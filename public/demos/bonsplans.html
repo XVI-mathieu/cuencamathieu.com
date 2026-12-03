@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Gestion Lien Widget — Démo web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="demo.css?v=3"/>
+<script src="demo.js?v=3"></script>
+</head>
+<body>
+<div class="topbar"><a class="back" href="../../index.php#projets">← Retour au portfolio</a><span class="title">🧳 Gestion des bons plans</span><button type="button" class="theme-btn" id="themeToggle" aria-label="Changer de thème"></button></div>
+<div class="notice">Version web de démonstration de l'application C# réalisée en stage chez ADSL Informatique : ajouter, modifier, supprimer et filtrer des bons plans voyage. Les données sont fictives et restent dans votre navigateur.</div>
+<div class="wrap">
+  <div class="bar">
+    <input id="q" type="search" placeholder="Rechercher (titre, destination)…" aria-label="Rechercher"/>
+    <select id="fcat" aria-label="Catégorie"><option value="">Toutes catégories</option></select>
+    <select id="fstat" aria-label="Statut"><option value="">Tous statuts</option><option value="1">Actif</option><option value="0">Inactif</option></select>
+    <select id="sort" aria-label="Tri"><option value="titre">Tri : titre</option><option value="prix">Tri : prix croissant</option><option value="date">Tri : date récente</option></select>
+    <span style="flex:1"></span>
+    <button class="btn" id="reset">Réinitialiser la démo</button>
+    <button class="btn pri" id="add">+ Nouveau bon plan</button>
+  </div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>Titre</th><th>Destination</th><th>Catégorie</th><th>Prix</th><th>Statut</th><th>Ajouté le</th><th></th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table></div>
+  <p class="lbl" id="count" style="margin-top:.8rem"></p>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="form">
+  <h3 id="dtitle">Bon plan</h3>
+  <label for="f-titre">Titre</label><input id="f-titre" required maxlength="80"/>
+  <label for="f-dest">Destination</label><input id="f-dest" required maxlength="60"/>
+  <label for="f-cat">Catégorie</label><select id="f-cat"></select>
+  <label for="f-prix">Prix (€)</label><input id="f-prix" type="number" min="0" step="1" required/>
+  <label for="f-actif">Statut</label><select id="f-actif"><option value="1">Actif</option><option value="0">Inactif</option></select>
+  <div class="actions"><button type="button" class="btn" id="cancel">Annuler</button><button class="btn pri" type="submit">Enregistrer</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var KEY='demo_bonsplans_v1', CATS=['Séjour','Vol','Croisière','Week-end','Circuit'];
+  var seed=[
+    {id:1,titre:'Week-end à Lisbonne',dest:'Portugal',cat:'Week-end',prix:249,actif:1,date:'2026-05-02'},
+    {id:2,titre:'Vol Paris – New York',dest:'États-Unis',cat:'Vol',prix:389,actif:1,date:'2026-05-10'},
+    {id:3,titre:'Croisière en Méditerranée',dest:'Méditerranée',cat:'Croisière',prix:699,actif:1,date:'2026-04-21'},
+    {id:4,titre:'Séjour all inclusive',dest:'Crète',cat:'Séjour',prix:549,actif:0,date:'2026-03-30'},
+    {id:5,titre:'Circuit en Andalousie',dest:'Espagne',cat:'Circuit',prix:479,actif:1,date:'2026-05-14'},
+    {id:6,titre:'Escapade à Rome',dest:'Italie',cat:'Week-end',prix:199,actif:1,date:'2026-05-18'}
+  ];
+  var data,editId=null,$=function(i){return document.getElementById(i)};
+  function load(){try{data=JSON.parse(localStorage.getItem(KEY));}catch(e){} if(!Array.isArray(data)){data=seed.map(function(x){return Object.assign({},x)});}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}}
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},1800);}
+  function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;}
+  function fillCats(){[$('fcat'),$('f-cat')].forEach(function(s,i){if(i===0&&s.options.length>1)return;CATS.forEach(function(c){var o=el('option',c);o.value=c;s.appendChild(o);});});}
+  function render(){
+    var q=$('q').value.trim().toLowerCase(),c=$('fcat').value,s=$('fstat').value,so=$('sort').value;
+    var list=data.filter(function(d){return (!q||(d.titre+' '+d.dest).toLowerCase().indexOf(q)>-1)&&(!c||d.cat===c)&&(!s||String(d.actif)===s);});
+    list.sort(function(a,b){return so==='prix'?a.prix-b.prix:so==='date'?b.date.localeCompare(a.date):a.titre.localeCompare(b.titre,'fr');});
+    var tb=$('rows');tb.textContent='';
+    if(!list.length){var tr=el('tr'),td=el('td','Aucun bon plan ne correspond.','empty');td.colSpan=7;tr.appendChild(td);tb.appendChild(tr);}
+    list.forEach(function(d){
+      var tr=el('tr');
+      tr.appendChild(el('td',d.titre));tr.appendChild(el('td',d.dest));
+      var t=el('td');t.appendChild(el('span',d.cat,'pill gold'));tr.appendChild(t);
+      tr.appendChild(el('td',d.prix+' €'));
+      var st=el('td');st.appendChild(el('span',d.actif?'Actif':'Inactif','pill '+(d.actif?'ok':'bad')));tr.appendChild(st);
+      tr.appendChild(el('td',new Date(d.date).toLocaleDateString('fr-FR')));
+      var ac=el('td');ac.style.whiteSpace='nowrap';
+      var e=el('button','Modifier','btn sm');e.type='button';e.onclick=function(){openDlg(d.id)};
+      var x=el('button','Supprimer','btn sm danger');x.type='button';x.style.marginLeft='.4rem';x.onclick=function(){if(confirm('Supprimer « '+d.titre+' » ?')){data=data.filter(function(y){return y.id!==d.id});save();render();toast('Bon plan supprimé');}};
+      ac.appendChild(e);ac.appendChild(x);tr.appendChild(ac);tb.appendChild(tr);
+    });
+    $('count').textContent=list.length+' bon(s) plan(s) affiché(s) sur '+data.length;
+  }
+  function openDlg(id){
+    editId=id;var d=id?data.filter(function(x){return x.id===id})[0]:{titre:'',dest:'',cat:CATS[0],prix:'',actif:1};
+    $('dtitle').textContent=id?'Modifier le bon plan':'Nouveau bon plan';
+    $('f-titre').value=d.titre;$('f-dest').value=d.dest;$('f-cat').value=d.cat;$('f-prix').value=d.prix;$('f-actif').value=String(d.actif);
+    $('dlg').showModal();
+  }
+  $('form').addEventListener('submit',function(){
+    var o={titre:$('f-titre').value.trim(),dest:$('f-dest').value.trim(),cat:$('f-cat').value,prix:Math.max(0,parseInt($('f-prix').value,10)||0),actif:parseInt($('f-actif').value,10)};
+    if(editId){data.forEach(function(x){if(x.id===editId)Object.assign(x,o)});toast('Bon plan modifié');}
+    else{o.id=data.reduce(function(m,x){return Math.max(m,x.id)},0)+1;o.date=new Date().toISOString().slice(0,10);data.push(o);toast('Bon plan ajouté');}
+    save();render();
+  });
+  $('cancel').onclick=function(){$('dlg').close()};
+  $('add').onclick=function(){openDlg(null)};
+  $('reset').onclick=function(){data=seed.map(function(x){return Object.assign({},x)});save();render();toast('Démo réinitialisée');};
+  ['q','fcat','fstat','sort'].forEach(function(i){$(i).addEventListener('input',render)});
+  load();fillCats();render();
+})();
+</script>
+</body>
+</html>

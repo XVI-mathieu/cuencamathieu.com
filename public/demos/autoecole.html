@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Auto École 2025 — Démo web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="demo.css?v=3"/>
+<script src="demo.js?v=3"></script>
+</head>
+<body>
+<div class="topbar"><a class="back" href="../../index.php#projets">← Retour au portfolio</a><span class="title">🚗 Auto École 2025</span><button type="button" class="theme-btn" id="themeToggle" aria-label="Changer de thème"></button></div>
+<div class="notice">Version web de démonstration de l'application C# de gestion d'auto-école : élèves, planning des leçons, examens et statistiques. Les données sont fictives et restent dans votre navigateur.</div>
+<div class="wrap">
+  <div class="tabs" role="tablist">
+    <button class="tab on" data-tab="eleves" role="tab">Élèves</button>
+    <button class="tab" data-tab="lecons" role="tab">Leçons</button>
+    <button class="tab" data-tab="examens" role="tab">Examens</button>
+    <button class="tab" data-tab="stats" role="tab">Statistiques</button>
+    <span style="flex:1"></span>
+    <button class="btn" id="reset">Réinitialiser la démo</button>
+  </div>
+  <div id="view"></div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="form"><h3 id="dtitle"></h3><div id="fields"></div>
+  <div class="actions"><button type="button" class="btn" id="cancel">Annuler</button><button class="btn pri" type="submit">Enregistrer</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var KEY='demo_autoecole_v1', $=function(i){return document.getElementById(i)};
+  var seed={
+    eleves:[{id:1,nom:'Martin',prenom:'Léa',tel:'06 12 34 56 78',forfait:'Permis B'},{id:2,nom:'Durand',prenom:'Hugo',tel:'06 98 76 54 32',forfait:'Conduite accompagnée'},{id:3,nom:'Bernard',prenom:'Sarah',tel:'07 11 22 33 44',forfait:'Permis B'},{id:4,nom:'Petit',prenom:'Yanis',tel:'06 55 44 33 22',forfait:'Permis AM'}],
+    lecons:[{id:1,eleve:1,date:'2026-10-14',heure:'09:00',type:'Conduite'},{id:2,eleve:2,date:'2026-10-14',heure:'14:00',type:'Code'},{id:3,eleve:3,date:'2026-10-15',heure:'10:30',type:'Conduite'},{id:4,eleve:1,date:'2026-10-16',heure:'16:00',type:'Code'}],
+    examens:[{id:1,eleve:1,type:'Code',date:'2026-09-20',res:'Réussi'},{id:2,eleve:2,type:'Code',date:'2026-09-22',res:'Échoué'},{id:3,eleve:3,type:'Code',date:'2026-09-25',res:'Réussi'},{id:4,eleve:1,type:'Conduite',date:'2026-10-30',res:'Prévu'}]
+  };
+  var db,tab='eleves',cur=null;
+  function clone(o){return JSON.parse(JSON.stringify(o))}
+  function load(){try{db=JSON.parse(localStorage.getItem(KEY));}catch(e){} if(!db||!db.eleves){db=clone(seed);}}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){}}
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},1800);}
+  function el(tag,txt,cls){var e=document.createElement(tag);if(txt!=null)e.textContent=txt;if(cls)e.className=cls;return e;}
+  function nom(id){var e=db.eleves.filter(function(x){return x.id===id})[0];return e?e.prenom+' '+e.nom:'(supprimé)';}
+  function nextId(a){return a.reduce(function(m,x){return Math.max(m,x.id)},0)+1}
+  function fr(d){return new Date(d).toLocaleDateString('fr-FR')}
+
+  var SCHEMA={
+    eleves:{titre:'élève',f:[['prenom','Prénom','text'],['nom','Nom','text'],['tel','Téléphone','text'],['forfait','Forfait',['Permis B','Conduite accompagnée','Permis AM','Permis A2']]]},
+    lecons:{titre:'leçon',f:[['eleve','Élève','eleve'],['date','Date','date'],['heure','Heure','time'],['type','Type',['Code','Conduite']]]},
+    examens:{titre:'examen',f:[['eleve','Élève','eleve'],['type','Type',['Code','Conduite']],['date','Date','date'],['res','Résultat',['Prévu','Réussi','Échoué']]]}
+  };
+  var COLS={
+    eleves:[['Élève',function(x){return x.prenom+' '+x.nom}],['Téléphone',function(x){return x.tel}],['Forfait',function(x){return x.forfait},'gold']],
+    lecons:[['Élève',function(x){return nom(x.eleve)}],['Date',function(x){return fr(x.date)}],['Heure',function(x){return x.heure}],['Type',function(x){return x.type},'gold']],
+    examens:[['Élève',function(x){return nom(x.eleve)}],['Type',function(x){return x.type},'gold'],['Date',function(x){return fr(x.date)}],['Résultat',function(x){return x.res},'res']]
+  };
+
+  function table(kind){
+    var wrap=el('div'),bar=el('div',null,'bar'),add=el('button','+ Ajouter','btn pri');add.onclick=function(){openDlg(kind,null)};bar.appendChild(add);wrap.appendChild(bar);
+    var tw=el('div',null,'tbl-wrap'),tb=el('table'),hr=el('tr');
+    COLS[kind].forEach(function(c){hr.appendChild(el('th',c[0]))});hr.appendChild(el('th',''));
+    var th=el('thead');th.appendChild(hr);tb.appendChild(th);
+    var body=el('tbody'),list=db[kind].slice();
+    if(kind!=='eleves')list.sort(function(a,b){return a.date.localeCompare(b.date)});
+    if(!list.length){var r=el('tr'),d=el('td','Aucun enregistrement.','empty');d.colSpan=COLS[kind].length+1;r.appendChild(d);body.appendChild(r);}
+    list.forEach(function(x){
+      var tr=el('tr');
+      COLS[kind].forEach(function(c){var td=el('td');var v=c[1](x);
+        if(c[2]==='gold')td.appendChild(el('span',v,'pill gold'));
+        else if(c[2]==='res')td.appendChild(el('span',v,'pill '+(v==='Réussi'?'ok':v==='Échoué'?'bad':'')));
+        else td.textContent=v;tr.appendChild(td);});
+      var a=el('td');a.style.whiteSpace='nowrap';
+      var e=el('button','Modifier','btn sm');e.onclick=function(){openDlg(kind,x.id)};
+      var s=el('button','Supprimer','btn sm danger');s.style.marginLeft='.4rem';
+      s.onclick=function(){if(!confirm('Supprimer cet enregistrement ?'))return;
+        db[kind]=db[kind].filter(function(y){return y.id!==x.id});
+        if(kind==='eleves'){db.lecons=db.lecons.filter(function(l){return l.eleve!==x.id});db.examens=db.examens.filter(function(l){return l.eleve!==x.id});}
+        save();render();toast('Supprimé');};
+      a.appendChild(e);a.appendChild(s);tr.appendChild(a);body.appendChild(tr);
+    });
+    tb.appendChild(body);tw.appendChild(tb);wrap.appendChild(tw);return wrap;
+  }
+
+  function stats(){
+    var g=el('div',null,'grid');
+    function card(n,l){var c=el('div',null,'card');c.appendChild(el('div',n,'big'));c.appendChild(el('div',l,'lbl'));g.appendChild(c);}
+    var ex=db.examens.filter(function(x){return x.res!=='Prévu'});
+    card(db.eleves.length,'Élèves inscrits');card(db.lecons.length,'Leçons planifiées');card(ex.length,'Examens passés');
+    var root=el('div');root.appendChild(g);
+    var box=el('div',null,'card');box.style.marginTop='1rem';box.appendChild(el('h3','Taux de réussite'));
+    ['Code','Conduite'].forEach(function(t){
+      var p=ex.filter(function(x){return x.type===t}),ok=p.filter(function(x){return x.res==='Réussi'}).length,pc=p.length?Math.round(ok/p.length*100):0;
+      var row=el('div');row.style.marginTop='.9rem';row.appendChild(el('div',t+' — '+pc+' % ('+ok+'/'+p.length+')','lbl'));
+      var m=el('div',null,'meter'),i=el('i');i.style.width=pc+'%';m.appendChild(i);row.appendChild(m);box.appendChild(row);});
+    root.appendChild(box);return root;
+  }
+
+  function render(){var v=$('view');v.textContent='';v.appendChild(tab==='stats'?stats():table(tab));
+    document.querySelectorAll('.tab').forEach(function(b){var on=b.dataset.tab===tab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on)});}
+
+  function openDlg(kind,id){
+    cur={kind:kind,id:id};var S=SCHEMA[kind],obj=id?db[kind].filter(function(x){return x.id===id})[0]:{};
+    if(kind!=='eleves'&&!db.eleves.length){toast("Ajoutez d'abord un élève");return;}
+    $('dtitle').textContent=(id?'Modifier ':'Ajouter ')+'un(e) '+S.titre;var f=$('fields');f.textContent='';
+    S.f.forEach(function(c){
+      var l=el('label',c[1]);l.htmlFor='f_'+c[0];var inp;
+      if(c[2]==='eleve'){inp=el('select');db.eleves.forEach(function(e){var o=el('option',e.prenom+' '+e.nom);o.value=e.id;inp.appendChild(o)});}
+      else if(Array.isArray(c[2])){inp=el('select');c[2].forEach(function(v){var o=el('option',v);o.value=v;inp.appendChild(o)});}
+      else{inp=el('input');inp.type=c[2];inp.required=true;inp.maxLength=60;}
+      inp.id='f_'+c[0];if(obj[c[0]]!=null)inp.value=obj[c[0]];f.appendChild(l);f.appendChild(inp);});
+    $('dlg').showModal();
+  }
+  $('form').addEventListener('submit',function(){
+    var S=SCHEMA[cur.kind],o={};
+    S.f.forEach(function(c){var v=$('f_'+c[0]).value;o[c[0]]=c[2]==='eleve'?parseInt(v,10):v.trim();});
+    if(cur.id){db[cur.kind].forEach(function(x){if(x.id===cur.id)Object.assign(x,o)});}else{o.id=nextId(db[cur.kind]);db[cur.kind].push(o);}
+    save();render();toast('Enregistré');
+  });
+  $('cancel').onclick=function(){$('dlg').close()};
+  $('reset').onclick=function(){db=clone(seed);save();render();toast('Démo réinitialisée')};
+  document.querySelectorAll('.tab').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;render()}});
+  load();render();
+})();
+</script>
+</body>
+</html>

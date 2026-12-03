@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>TechDefense — Démo web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="demo.css?v=3"/>
+<script src="demo.js?v=3"></script>
+<style>
+  .layout{display:grid;grid-template-columns:1fr 330px;gap:1.25rem;align-items:start}
+  .pc{display:flex;flex-direction:column;gap:.5rem}
+  .pc .ic{font-size:2rem}
+  .pc .nm{font-family:'Cormorant Garamond',serif;font-size:1.2rem;line-height:1.2}
+  .pc .ds{font-size:.76rem;color:var(--fg3);flex:1}
+  .pc .pr{color:var(--gold);font-weight:500}
+  .cart{position:sticky;top:70px}
+  .cart .line{display:flex;gap:.5rem;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--line);font-size:.8rem}
+  .cart .line .n{flex:1;min-width:0}
+  .qty{width:56px;padding:.3rem}
+  .tot{display:flex;justify-content:space-between;margin:.9rem 0;font-size:1rem}
+  @media(max-width:860px){.layout{grid-template-columns:1fr}.cart{position:static}}
+</style>
+</head>
+<body>
+<div class="topbar"><a class="back" href="../../index.php#projets">← Retour au portfolio</a><span class="title">🛡️ TechDefense</span><button type="button" class="theme-btn" id="themeToggle" aria-label="Changer de thème"></button></div>
+<div class="notice">Version web de démonstration de la boutique PHP (MVC) TechDefense : catalogue par catégories issu de ma base de données, panier et commande. Aucune commande réelle : les données restent dans votre navigateur.</div>
+<div class="wrap">
+  <div class="layout">
+    <div>
+      <div class="bar">
+        <input id="q" type="search" placeholder="Rechercher un produit…" aria-label="Rechercher" style="flex:1;min-width:180px"/>
+        <select id="cat" aria-label="Catégorie"></select>
+        <select id="sort" aria-label="Tri"><option value="n">Tri : nom</option><option value="p">Prix croissant</option><option value="pd">Prix décroissant</option></select>
+      </div>
+      <p class="lbl" id="count" style="margin-bottom:.8rem" role="status"></p>
+      <div class="grid" id="grid"></div>
+    </div>
+    <aside class="card cart" aria-label="Panier">
+      <h3>Panier</h3>
+      <div id="lines"></div>
+      <div class="tot"><span>Total</span><strong id="total">0,00 €</strong></div>
+      <button class="btn pri" id="order" style="width:100%">Commander</button>
+      <button class="btn sm" id="clear" style="width:100%;margin-top:.5rem">Vider le panier</button>
+    </aside>
+  </div>
+</div>
+
+<dialog id="dlg"><form method="dialog" id="form"><h3>Finaliser la commande</h3>
+  <label for="f-nom">Nom</label><input id="f-nom" required maxlength="40"/>
+  <label for="f-mail">Email</label><input id="f-mail" type="email" required maxlength="60"/>
+  <label for="f-adr">Adresse de livraison</label><input id="f-adr" required maxlength="80"/>
+  <div class="actions"><button type="button" class="btn" id="cancel">Annuler</button><button class="btn pri" type="submit">Valider</button></div>
+</form></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var CATS={1:'Drones',2:'Cyber & IA',3:'Vision & Optique',4:'Protection',5:'Comm. Tactique',6:'Robotique',7:'Energie',8:'Civil Tech'};
+  var ICO={1:'🛸',2:'🧠',3:'🔭',4:'🛡️',5:'📡',6:'🤖',7:'🔋',8:'🏙️'};
+  var P=[{"n":"DroneSentinel X1","d":"Drone de surveillance autonome, portée 15km, caméra 4K + IR","p":4999.99,"c":1},{"n":"SwarmBot Mini","d":"Drone d\u0027essaim micro, IA embarquée, déploiement en 30s","p":1299.99,"c":1},{"n":"AquaDrone D7","d":"Drone sous-marin exploration, profondeur 200m, sonar HD","p":8750,"c":1},{"n":"VerticalStrike V2","d":"VTOL furtif longue endurance, 6h de vol, charge utile 3kg","p":15999.99,"c":1},{"n":"MicroReco 360","d":"Drone de reconnaissance poche, déploiement 10s, vision 360°","p":899,"c":1},{"n":"CyberShield Pro","d":"Système IA détection d\u0027intrusion réseau en temps réel","p":3499.99,"c":2},{"n":"QuantumCrypt Q5","d":"Module chiffrement quantique, clés 256 qubits, certifié ANSSI","p":12499,"c":2},{"n":"TacticalAI Core","d":"Processeur IA edge computing militaire, -40°C à +85°C","p":5999,"c":2},{"n":"DataVault X","d":"Boîtier stockage chiffré AES-512, destruction auto en cas d\u0027alerte","p":799.99,"c":2},{"n":"NeuralScan Engine","d":"IA reconnaissance faciale + comportementale, RGPD conforme","p":2999.99,"c":2},{"n":"NightHawk TH400","d":"Caméra thermique militaire, portée 4km, détection humaine","p":6800,"c":3},{"n":"OptoSight 12x","d":"Lunette de visée numérique 4K, calculateur balistique intégré","p":2350,"c":3},{"n":"HoloVisor MK3","d":"Visière tête haute holographique, affichage AR tactique","p":4100,"c":3},{"n":"LiDAR Scout Pro","d":"Capteur LiDAR 360° longue portée, cartographie 3D temps réel","p":9999,"c":3},{"n":"MicroLens Spy","d":"Caméra miniature sans fil 4K, autonomie 48h, résistante à l\u0027eau","p":449.99,"c":3},{"n":"ArmorPlex NanoSuit","d":"Gilet balistique nanofibre NIJ IV, poids 3,2kg ultra-léger","p":1899,"c":4},{"n":"BlastShield v4","d":"Bouclier antiexplosif composite, résiste IED jusqu\u0027à 5kg","p":3200,"c":4},{"n":"EMPGuard Cage","d":"Cage de Faraday portable, protection EMP pour équipements","p":599.99,"c":4},{"n":"CBRNMask F3","d":"Masque NRBC filtration P3+, protection agents chimiques \u0026 bio","p":399,"c":4},{"n":"ArmorBot Shield","d":"Bouclier robotisé télécommandé, résistance 7.62mm, caméra HD","p":7500,"c":4},{"n":"TacRadio ST8","d":"Radio tactique chiffrée OTAN, portée 50km, brouillage anti-jam","p":1499.99,"c":5},{"n":"MeshNet Node X","d":"Nœud réseau maillé militaire, déploiement 60s, WiFi 6E chiffré","p":899,"c":5},{"n":"SatComm Micro","d":"Terminal communication satellitaire de poche, Starlink + milsec","p":2199,"c":5},{"n":"JammerStop J9","d":"Détecteur et neutraliseur de brouillage RF, gamme 20MHz-6GHz","p":3750,"c":5},{"n":"CryptoPhone TD1","d":"Smartphone durci chiffrement bout en bout, IP68, certifié DGA","p":1650,"c":5},{"n":"GroundBot RX3","d":"Robot terrestre déminage télécommandé, bras manipulateur 6-axes","p":18500,"c":6},{"n":"ExoSkel Cargo v2","d":"Exosquelette logistique, charge max 80kg, autonomie 8h","p":9800,"c":6},{"n":"NanoBot Med","d":"Micro-robot chirurgie d\u0027urgence téléguidée sur le terrain","p":22000,"c":6},{"n":"SpiderDrone R6","d":"Robot araignée 6 pattes exploration terrain accidenté, IA","p":6400,"c":6},{"n":"LogiArm Pro","d":"Bras robotique autonome logistique, tri et transport de caisses","p":4200,"c":6},{"n":"SolarPack Tactical","d":"Panneau solaire pliable militaire 300W, charge USB-C \u0026 12V","p":349.99,"c":7},{"n":"PowerCell H2 Pro","d":"Pile à combustible hydrogène portable 1kW, 72h d\u0027autonomie","p":2499,"c":7},{"n":"EMP Pulse Shield","d":"Générateur protection EMP actif, rayon 50m, déclenchement 0.1s","p":8900,"c":7},{"n":"ThermoGen X","d":"Générateur thermoélectrique corporal, recharge devices via chaleur","p":199.99,"c":7},{"n":"BattleBank 50k","d":"Batterie externe ultra robuste 50000mAh, IP67, choc résistant","p":149.99,"c":7},{"n":"SmartHelmet Pro","d":"Casque connecté chantier : IA détection danger, GPS, WiFi","p":899,"c":8},{"n":"BodyCam 4K Ultra","d":"Caméra corporelle police/sécurité, 4K HDR, GPS, 12h batterie","p":599.99,"c":8},{"n":"DriveShield DAS","d":"Système anticollision véhicule civil, IA prédictive, LiDAR","p":1299,"c":8},{"n":"AirPure CBR","d":"Purificateur d\u0027air CBRN portable, alarme détection gaz toxiques","p":399,"c":8},{"n":"MediScan AI","d":"Scanner diagnostic IA portable, ECG + O2 + glycémie en 30s","p":749.99,"c":8},{"n":"StealthWing S3","d":"Drone ailé furtif, signature radar minimale, portée 80km","p":24999.99,"c":1},{"n":"OctoSurveillance","d":"Drone octorotor surveillance urbaine, 8h vol, zoom 30x optique","p":6200,"c":1},{"n":"IceDrone Arctic","d":"Drone opérations polaires, résistant -50°C, dégivrage actif","p":11500,"c":1},{"n":"SwarmCommander SC1","d":"Hub de contrôle essaim jusqu\u0027à 50 drones simultanés","p":8800,"c":1},{"n":"CargoLift CL5","d":"Drone cargo VTOL, charge utile 10kg, livraison tactique 20km","p":9400,"c":1},{"n":"NanoFly NF1","d":"Drone de poche 50g, déploiement 5s, caméra 1080p, autonomie 20min","p":299,"c":1},{"n":"PenTest AI Suite","d":"Suite de test de pénétration IA automatisé, certifiée ANSSI","p":7499,"c":2},{"n":"SentinelNode MK2","d":"Serveur edge sécurisé IA, traitement 10Gbps, chiffrement HW","p":9200,"c":2},{"n":"DeepFake Detector","d":"Détecteur IA deepfake audio/vidéo, précision 99.2%","p":1800,"c":2},{"n":"CyberHunter Pro","d":"Plateforme chasse aux menaces APT, corrélation SIEM intégrée","p":5500,"c":2},{"n":"AIThreat Analyzer","d":"Analyseur de menaces IA, ingestion 1M events/sec, alertes ML","p":4300,"c":2},{"n":"ThermoSight T800","d":"Bi-oculaire thermique, fusion visible/IR, portée détection 6km","p":9800,"c":3},{"n":"NightScope NS5","d":"Lunette vision nocturne Gen3+, gain 50000x, auto-brillance","p":3600,"c":3},{"n":"LaserRange LR3","d":"Télémètre laser militaire, portée 10km, précision ±1m, IP67","p":2100,"c":3},{"n":"SpectroEye SE2","d":"Caméra hyperspectrale portable, détection matières dangereuses","p":14500,"c":3},{"n":"DroneEye Tracker","d":"Système poursuite automatique drones hostiles, IA, 360°","p":6700,"c":3},{"n":"HelmShield HX2","d":"Casque balistique intégral IIIA+ avec visière AR intégrée","p":2400,"c":4},{"n":"FireStop Suit F2","d":"Combinaison anti-feu militaire, résistance 1000°C, 30 min","p":1750,"c":4},{"n":"KneePad Tactique","d":"Genouillères tactiques renforcées, absorption choc 5kJ","p":89.99,"c":4},{"n":"AntiDrone Shield","d":"Bouclier électronique anti-drone, brouillage ciblé 500m","p":4950,"c":4},{"n":"CamoSuit Adaptive","d":"Combinaison camouflage adaptatif thermique, 8 profils terrain","p":3300,"c":4},{"n":"TacRepeater TR3","d":"Répéteur tactique portable, extension portée radio ×10, IP68","p":1250,"c":5},{"n":"SkyLink HAPS","d":"Terminal liaison stratosphérique HAPS, débit 100Mbps","p":18000,"c":5},{"n":"SecureMesh Pro","d":"Kit réseau maillé sécurisé 16 nœuds, chiffrement AES-256","p":6800,"c":5},{"n":"DataBurst Micro","d":"Émetteur burst données chiffré, transmission 1Go en 2s","p":2900,"c":5},{"n":"VoiceShield VS1","d":"Module chiffrement vocal temps réel, compatible tous radios","p":750,"c":5},{"n":"AquaBot Rescue","d":"Robot nageur secours autonome, portée 2km, capteurs vitaux","p":12500,"c":6},{"n":"SerpentBot SB2","d":"Robot serpentin infiltration, diamètre 5cm, caméra HD, 4h","p":7800,"c":6},{"n":"CargoMule CM4","d":"Robot mule logistique quadrupède, charge 150kg, terrain 45°","p":28000,"c":6},{"n":"MedBot Field","d":"Robot médical terrain, défibrillateur + bandage auto + IA diag","p":16000,"c":6},{"n":"SurveillanceBot SB3","d":"Robot de patrouille autonome, IA détection intrusion, 12h","p":11200,"c":6},{"n":"WindGen Micro","d":"Éolienne portable 200W, déploiement 5min, charge USB et 12V","p":480,"c":7},{"n":"NuclearCell NC1","d":"Cellule isotopique longue durée 10W, autonomie 10 ans, blindée","p":9900,"c":7},{"n":"SuperCap Pack","d":"Pack supercondensateurs 5kJ, recharge 10s, 1M cycles, IP67","p":1200,"c":7},{"n":"HydroPack HP3","d":"Générateur hydrogène électrolyseur, prod 50L H2/h, portable","p":3800,"c":7},{"n":"SolarFlex SF1","d":"Film solaire flexible 150W/m², adhésif, découpe sur mesure","p":220,"c":7},{"n":"FireAlert FA2","d":"Détecteur incendie IA multi-capteurs, alerte sous 3s, IP65","p":180,"c":8},{"n":"CrowdControl CC1","d":"Système gestion foule IA, comptage, flux, détection anomalie","p":3400,"c":8},{"n":"TacticStretch TS1","d":"Brancard tactique ultra-léger 1,8kg, charge 200kg, pliable 30s","p":220,"c":8},{"n":"EchoLocator EL1","d":"Détecteur victimes sous décombres, radar UWB, portée 5m","p":4200,"c":8},{"n":"SafeZone Beacon","d":"Balise sécurité zone sinistrée, GPS + LoRa, autonomie 30j","p":350,"c":8}];
+  P.forEach(function(p,i){p.id=i+1});
+  var KEY='demo_techdefense_cart_v1',cart={},$=function(i){return document.getElementById(i)};
+  try{cart=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(cart));}catch(e){}}
+  function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;}
+  function eur(n){return n.toLocaleString('fr-FR',{style:'currency',currency:'EUR'});}
+  function toast(m){var t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(function(){t.classList.remove('show')},1800);}
+  function byId(id){return P.filter(function(p){return p.id===id})[0];}
+  var sel=$('cat');var o=el('option','Toutes les catégories');o.value='';sel.appendChild(o);
+  Object.keys(CATS).forEach(function(k){var x=el('option',CATS[k]);x.value=k;sel.appendChild(x);});
+
+  function renderGrid(){
+    var q=$('q').value.trim().toLowerCase(),c=$('cat').value,s=$('sort').value;
+    var l=P.filter(function(p){return (!c||String(p.c)===c)&&(!q||(p.n+' '+p.d).toLowerCase().indexOf(q)>-1)});
+    l.sort(function(a,b){return s==='p'?a.p-b.p:s==='pd'?b.p-a.p:a.n.localeCompare(b.n,'fr')});
+    var g=$('grid');g.textContent='';
+    if(!l.length)g.appendChild(el('div','Aucun produit.','empty'));
+    l.forEach(function(p){
+      var c=el('div',null,'card pc');c.appendChild(el('div',ICO[p.c],'ic'));c.appendChild(el('div',p.n,'nm'));
+      c.appendChild(el('span',CATS[p.c],'pill gold'));c.appendChild(el('div',p.d,'ds'));c.appendChild(el('div',eur(p.p),'pr'));
+      var b=el('button','Ajouter au panier','btn sm pri');b.onclick=function(){cart[p.id]=(cart[p.id]||0)+1;save();renderCart();toast(p.n+' ajouté');};
+      c.appendChild(b);g.appendChild(c);
+    });
+    $('count').textContent=l.length+' produit(s) sur '+P.length;
+  }
+  function renderCart(){
+    var L=$('lines');L.textContent='';var tot=0,ids=Object.keys(cart);
+    if(!ids.length)L.appendChild(el('div','Votre panier est vide.','empty'));
+    ids.forEach(function(id){var p=byId(+id);if(!p)return;var q=cart[id];tot+=p.p*q;
+      var r=el('div',null,'line');r.appendChild(el('div',p.n,'n'));
+      var i=el('input');i.type='number';i.min=1;i.max=99;i.value=q;i.className='qty';i.setAttribute('aria-label','Quantité '+p.n);
+      i.onchange=function(){var v=Math.max(1,Math.min(99,parseInt(i.value,10)||1));cart[id]=v;save();renderCart();};
+      var x=el('button','✕','btn sm danger');x.setAttribute('aria-label','Retirer');x.onclick=function(){delete cart[id];save();renderCart();};
+      r.appendChild(i);r.appendChild(x);L.appendChild(r);});
+    $('total').textContent=eur(tot);
+  }
+  ['q','cat','sort'].forEach(function(i){$(i).addEventListener('input',renderGrid)});
+  $('clear').onclick=function(){cart={};save();renderCart();};
+  $('order').onclick=function(){if(!Object.keys(cart).length){toast("Le panier est vide");return;}$('dlg').showModal();};
+  $('cancel').onclick=function(){$('dlg').close()};
+  $('form').addEventListener('submit',function(){
+    var n='TD-'+Math.floor(10000+Math.random()*89999);cart={};save();renderCart();
+    toast('Commande '+n+' enregistrée (démo) — merci '+$('f-nom').value.trim()+' !');
+  });
+  renderGrid();renderCart();
+})();
+</script>
+</body>
+</html>

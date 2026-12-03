@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Confiserie Gourmande — Démo web</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="demo.css?v=3"/>
+<script src="demo.js?v=3"></script>
+<style>
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+  .cols .card{display:flex;flex-direction:column;gap:.5rem}
+  .row{display:flex;gap:.6rem;flex-wrap:wrap}
+  .row>*{flex:1;min-width:110px}
+  label.l{font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);margin-top:.4rem;display:block}
+  .chips{display:flex;flex-wrap:wrap;gap:.4rem}
+  .chip{cursor:pointer;user-select:none}
+  .chip input{display:none}
+  .chip span{display:inline-block;font-size:.7rem;padding:.3rem .7rem;border:1px solid var(--line);color:var(--fg2)}
+  .chip input:checked+span{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+  .chip.al input:checked+span{background:var(--bad);border-color:var(--bad);color:#fff}
+  #log{background:var(--bg3);border:1px solid var(--line);padding:1rem;min-height:140px;max-height:320px;overflow:auto;font-size:.82rem}
+  #log div{padding:.35rem 0;border-bottom:1px solid var(--line)}
+  #log .ex{color:var(--bad)} #log .ok{color:var(--ok)}
+  @media(max-width:760px){.cols{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="topbar"><a class="back" href="../../index.php#projets">← Retour au portfolio</a><span class="title">🍬 Confiserie Gourmande</span><button type="button" class="theme-btn" id="themeToggle" aria-label="Changer de thème"></button></div>
+<div class="notice">Simulateur de ma bibliothèque C# « Btssio.Gourmandises » (classes <em>Confiseur</em>, <em>Chocolat</em>, énumérations <em>Gout</em> et <em>Ingredient</em>) : mêmes règles métier — poids limités, péremption après création, ingrédient unique, allergènes — et mêmes exceptions.</div>
+<div class="wrap">
+  <div class="cols">
+    <div class="card">
+      <h3>Le confiseur</h3>
+      <label class="l" for="cn">Nom</label><input id="cn" value="Charlie" maxlength="30"/>
+      <label class="l" for="cp">Poids (kg, entre 2 et 300)</label><input id="cp" type="number" value="75"/>
+      <span class="l">Ingrédients allergènes</span><div class="chips" id="alg"></div>
+      <button class="btn pri" id="mkC" style="margin-top:.6rem">Créer / mettre à jour le confiseur</button>
+      <p id="stC" class="lbl" style="margin-top:.4rem"></p>
+    </div>
+    <div class="card">
+      <h3>Le chocolat</h3>
+      <div class="row">
+        <div><label class="l" for="kn">Nom</label><input id="kn" value="Truffe" maxlength="30"/></div>
+        <div><label class="l" for="kw">Poids (g, max 1000)</label><input id="kw" type="number" value="25"/></div>
+      </div>
+      <div class="row">
+        <div><label class="l" for="kg">Goût</label><select id="kg"></select></div>
+        <div><label class="l" for="kc">Couleur</label><input id="kc" type="color" value="#5a3a22"/></div>
+      </div>
+      <label class="l" for="kd">Date de péremption (doit être après aujourd'hui)</label><input id="kd" type="date"/>
+      <span class="l">Ingrédients</span><div class="chips" id="ing"></div>
+      <button class="btn pri" id="mkK" style="margin-top:.6rem">Créer le chocolat</button>
+      <p id="stK" class="lbl" style="margin-top:.4rem"></p>
+    </div>
+  </div>
+  <div class="bar" style="margin-top:1.25rem">
+    <button class="btn pri" id="taste">Faire goûter le chocolat au confiseur</button>
+    <button class="btn" id="run">Faire courir 2 h (−1 kg)</button>
+    <button class="btn" id="clr">Vider le journal</button>
+  </div>
+  <div id="log" role="log" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)};
+  var GOUTS=['Fraise','Menthe','Reglisse','Inconnu'];
+  var INGS=['Cacao','Sucre','SiropDeGlucose','Colorants','AcideCitrique','Gelatine','Pectine'];
+  var POIDS_MAX_CHOCO=1000,POIDS_MIN=2,POIDS_MAX=300;
+  var confiseur=null,chocolat=null;
+  function el(t,x,c){var e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e;}
+  function log(msg,cls){var d=el('div',msg,cls);var L=$('log');L.insertBefore(d,L.firstChild);}
+  function chip(id,val,cls){var l=el('label',null,'chip '+(cls||''));var i=el('input');i.type='checkbox';i.value=val;l.appendChild(i);l.appendChild(el('span',val));$(id).appendChild(l);}
+  function checked(id){return Array.prototype.map.call($(id).querySelectorAll('input:checked'),function(i){return i.value});}
+  GOUTS.forEach(function(g){var o=el('option',g);o.value=g;$('kg').appendChild(o);});
+  INGS.forEach(function(i){chip('alg',i,'al');chip('ing',i);});
+  var t=new Date();t.setFullYear(t.getFullYear()+1);$('kd').value=t.toISOString().slice(0,10);
+
+  /* Règles identiques à la bibliothèque C# */
+  $('mkC').onclick=function(){
+    var poids=parseFloat($('cp').value);var nom=$('cn').value.trim()||'inconnu';
+    if(!(poids>=POIDS_MIN&&poids<=POIDS_MAX)){log('Poids refusé : un confiseur pèse entre '+POIDS_MIN+' et '+POIDS_MAX+' kg (valeur ignorée, poids inchangé).','ex');if(!confiseur)return;poids=confiseur.poids;}
+    confiseur={nom:nom,poids:poids,allergenes:checked('alg')};
+    $('stC').textContent=nom+' ['+poids+' kg]'+(confiseur.allergenes.length?' — allergique à : '+confiseur.allergenes.join(', '):' — pas d\'allergie');
+    log('Confiseur créé : '+nom+' ['+poids+' kg].','ok');
+  };
+  $('mkK').onclick=function(){
+    var nom=$('kn').value.trim()||'inconnu',poids=parseInt($('kw').value,10)||0,note='';
+    if(poids<0||poids>POIDS_MAX_CHOCO){poids=0;note=' (poids invalide → remis à 0 g)';log('Poids du chocolat hors limites (0–'+POIDS_MAX_CHOCO+' g) : remis à 0.','ex');}
+    var peremption=new Date($('kd').value);var creation=new Date();creation.setHours(0,0,0,0);
+    if(isNaN(peremption)||peremption<=creation){log('ChocolatException : la date de péremption doit être postérieure à la date de création. Création annulée.','ex');return;}
+    var ings=checked('ing');
+    chocolat={nom:nom,poids:poids,gout:$('kg').value,couleur:$('kc').value,peremption:peremption,ings:ings};
+    $('stK').textContent=nom+' ['+poids+' g] — '+chocolat.gout+' — ingrédients : '+(ings.join(', ')||'aucun');
+    log('Chocolat créé : '+nom+note+'.','ok');
+  };
+  $('taste').onclick=function(){
+    if(!confiseur||!chocolat){log('Créez d\'abord un confiseur et un chocolat.','ex');return;}
+    var bad=chocolat.ings.filter(function(i){return confiseur.allergenes.indexOf(i)>-1});
+    if(bad.length){log('ChocolatException : « Trop tard, le bonbon contient au moins un ingrédient allergène !!! » ('+bad.join(', ')+')','ex');return;}
+    var react=chocolat.peremption<=new Date()?'Beurk !':'Miam !';
+    confiseur.poids+=1;$('stC').textContent=confiseur.nom+' ['+confiseur.poids+' kg]';
+    log(confiseur.nom+' goûte « '+chocolat.nom+' » : '+react+' (+1 kg, il pèse maintenant '+confiseur.poids+' kg).','ok');
+  };
+  $('run').onclick=function(){
+    if(!confiseur){log('Créez d\'abord un confiseur.','ex');return;}
+    confiseur.poids-=1;$('stC').textContent=confiseur.nom+' ['+confiseur.poids+' kg]';log(confiseur.nom+' a couru 2 h : −1 kg ('+confiseur.poids+' kg).','ok');
+  };
+  $('clr').onclick=function(){$('log').textContent='';};
+  $('mkC').click();$('mkK').click();$('log').textContent='';
+  log('Astuce : cochez « Pectine » en allergène ET en ingrédient, puis faites goûter.');
+})();
+</script>
+</body>
+</html>

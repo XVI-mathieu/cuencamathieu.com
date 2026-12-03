@@ -1,0 +1,105 @@
+{
+  "_comment": "Source de vérité du rail de projets. Textes et liens repris du site en production (cuencamathieu.com). Lancer `python tools/render_projects.py` après modification pour régénérer le HTML (entre les marqueurs projects:start / projects:end de cinema/index.html).",
+  "categories": [
+    { "id": "all", "label": "Tous" },
+    { "id": "desktop", "label": "Desktop (C#)" },
+    { "id": "web", "label": "Web" },
+    { "id": "poo", "label": "POO & Bibliothèques" }
+  ],
+  "projects": [
+    {
+      "id": "deezer",
+      "cat": "desktop",
+      "icon": "🎵",
+      "type": "Application Desktop — C#",
+      "name": "Moteur de Recherche Deezer",
+      "summary": "Application Windows de recherche d'artistes, d'albums et de morceaux via l'API Deezer, avec lecture de previews et favoris.",
+      "description": "Application Windows permettant de rechercher des artistes, albums et morceaux via l'API Deezer. Interface graphique complète avec affichage des résultats, lecture de previews et gestion des favoris.",
+      "tags": ["C#", "WinForms", "API REST", "Deezer API", "JSON"],
+      "actions": [
+        { "label": "Essayer en ligne", "glyph": "▶", "href": "../public/demos/deezer.html" },
+        { "label": "Télécharger .exe", "glyph": "⬇", "href": "../public/files/MoteurRechercheDeezer_V5.exe", "download": true, "style": "cv" }
+      ]
+    },
+    {
+      "id": "autoecole",
+      "cat": "desktop",
+      "icon": "🚗",
+      "type": "Application Desktop — C#",
+      "name": "Auto École 2025",
+      "summary": "Logiciel de gestion d'auto-école : élèves, leçons, examens et statistiques, avec base de données intégrée.",
+      "description": "Logiciel de gestion pour auto-école : suivi des élèves, planification des leçons, gestion des examens et statistiques de progression. Application complète avec base de données intégrée.",
+      "tags": ["C#", "WinForms", "SQL", "Base de données", "CRUD"],
+      "actions": [
+        { "label": "Essayer en ligne", "glyph": "▶", "href": "../public/demos/autoecole.html" },
+        { "label": "Télécharger .exe", "glyph": "⬇", "href": "../public/files/AutoEcole2025.exe", "download": true, "style": "cv" }
+      ]
+    },
+    {
+      "id": "jeux",
+      "cat": "web",
+      "icon": "🎮",
+      "type": "Projet Web — En ligne",
+      "name": "Plateforme de Jeux Web",
+      "summary": "Jeux jouables directement dans le navigateur, conçus, développés et déployés de façon autonome.",
+      "description": "Site web hébergeant des jeux jouables directement dans le navigateur. Conçu, développé et déployé de façon autonome.",
+      "tags": ["HTML5", "CSS3", "JavaScript", "Déploiement"],
+      "actions": [
+        { "label": "Visiter", "glyph": "↗", "glyphAfter": true, "href": "https://cuencamathieu.com/gaming", "external": true }
+      ]
+    },
+    {
+      "id": "bonsplans",
+      "cat": "desktop",
+      "icon": "🧳",
+      "type": "Application Desktop — C# (Stage)",
+      "name": "Gestion Lien Widget — Bons Plans",
+      "summary": "Application Windows réalisée en stage chez ADSL Informatique pour gérer les bons plans de tentationvoyage.fr, livrée avec un installeur Inno Setup.",
+      "description": "Projet réalisé pendant mon stage chez ADSL Informatique : application Windows pour gérer plus simplement les bons plans du site tentationvoyage.fr. Étude du site, conception de la base de données MySQL, interface, ajout / modification / suppression, filtres de recherche et campagne de tests. Livrée avec un installeur (Inno Setup).",
+      "tags": ["C#", "WinForms", "MySQL", "Gantt", "Inno Setup", "Stage"],
+      "actions": [
+        { "label": "Essayer en ligne", "glyph": "▶", "href": "../public/demos/bonsplans.html" }
+      ]
+    },
+    {
+      "id": "techdefense",
+      "cat": "web",
+      "icon": "🛡️",
+      "type": "Boutique en ligne — PHP MVC & C#",
+      "name": "TechDefense",
+      "summary": "Boutique en ligne PHP MVC (catalogue, panier, administration, visionneuse 3D) et application C# associée sur la même base de données.",
+      "description": "Boutique en ligne de matériel technologique et de défense (drones, cyber & IA, optique…) : catalogue par catégories, panier, commande, contact et espace d'administration (produits, fournisseurs, clients, commandes), avec visionneuse 3D. Application Windows C# associée sur la même base de données.",
+      "tags": ["PHP", "MVC", "MySQL", "C#", "WinForms"],
+      "actions": [
+        { "label": "Essayer en ligne", "glyph": "▶", "href": "../public/demos/techdefense.html" },
+        { "label": "Visiter", "glyph": "↗", "glyphAfter": true, "href": "https://darkgoldenrod-curlew-140285.hostingersite.com", "external": true }
+      ]
+    },
+    {
+      "id": "confiserie",
+      "cat": "poo",
+      "icon": "🍬",
+      "type": "Bibliothèque C# — POO & tests unitaires",
+      "name": "Confiserie Gourmande",
+      "summary": "Modélisation orientée objet d'une confiserie, packagée dans la DLL « Btssio.Gourmandises » avec projet de tests unitaires.",
+      "description": "Modélisation orientée objet d'une confiserie (classes métier, encapsulation, collections) packagée dans une DLL « Btssio.Gourmandises », avec projet de tests unitaires dédié.",
+      "tags": ["C#", "POO", "DLL", "Tests unitaires"],
+      "actions": [
+        { "label": "Essayer en ligne", "glyph": "▶", "href": "../public/demos/confiserie.html" }
+      ]
+    },
+    {
+      "id": "membres",
+      "cat": "poo",
+      "icon": "👥",
+      "type": "Projet Web — PHP orienté objet",
+      "name": "Gestion de membres — POO PHP",
+      "summary": "Gestion de clients et de membres en PHP objet, accès aux données en PDO et jeu de tests.",
+      "description": "Gestion de clients et de membres en PHP objet : classes métier, couche d'accès aux données en PDO (classe modèle générique), configuration MySQL séparée et jeu de tests.",
+      "tags": ["PHP", "POO", "PDO", "MySQL"],
+      "actions": [
+        { "label": "Essayer en ligne", "glyph": "▶", "href": "../public/demos/membres.html" }
+      ]
+    }
+  ]
+}
