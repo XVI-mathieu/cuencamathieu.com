@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+  <title>Mathieu Cuenca — Développeur Web &amp; Logiciel</title>
+  <meta name="description" content="Portfolio de Mathieu Cuenca, étudiant BTS SIO — 2ème année (SLAM (Solutions logicielles)) basé à Sérignan, Hérault (34). Projets C#, PHP, JavaScript, SQL."/>
+  <meta name="author" content="Mathieu Cuenca"/>
+  <meta name="theme-color" content="#080c17"/>
+  <!-- Page de validation : retirer cette ligne quand /cinema/ remplace l'accueil. -->
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Mathieu Cuenca — Développeur Web &amp; Logiciel"/>
+  <meta property="og:description" content="BTS SIO — 2ème année SLAM (Solutions logicielles) — Stage / Alternance"/>
+  <meta property="og:image" content="https://cuencamathieu.com/public/img/mathieu.jpg"/>
+  <meta name="twitter:card" content="summary"/>
+  <link rel="icon" href="public/img/logo.ico" type="image/x-icon"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+
+  <!-- Polices du premier écran (latin) et calques critiques -->
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/cormorantgaramond/v21/co3bmX5slCNuHLi8bLeY9MK7whWMhyjYqXtK.woff2"/>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/cormorantgaramond/v21/co3ZmX5slCNuHLi8bLeY9MK7whWMhyjYrEtImSo.woff2"/>
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/dmsans/v17/rP2Hp2ywxg089UriCZOIHQ.woff2"/>
+  <link rel="preload" as="image" href="public/img/cinema/10-sea.svg"/>
+  <link rel="preload" as="image" href="public/img/cinema/20-midground.svg"/>
+  <link rel="preload" as="image" href="public/img/cinema/30-laptop-base.svg"/>
+  <link rel="preload" as="image" href="public/img/cinema/31-laptop-lid.svg"/>
+
+  <link rel="stylesheet" href="cinema/cinema.css"/>
+  <script>document.documentElement.classList.add('js');</script>
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Mathieu Cuenca","jobTitle":"Développeur Web & Logiciel","email":"matcuenca34@gmail.com","telephone":"06 09 84 43 98","url":"https://github.com/XVI-mathieu","address":{"@type":"PostalAddress","addressLocality":"Sérignan","addressRegion":"Hérault","addressCountry":"FR"},"sameAs":["https://github.com/XVI-mathieu"]}
+  </script>
+</head>
+<body>
+
+<a href="#apropos" class="skip-link">Aller au contenu</a>
+
+<header class="site-header" id="siteHeader">
+  <a href="#top" class="nav-logo">Mathieu <em>Cuenca</em></a>
+  <nav class="nav-links" id="navLinks" aria-label="Navigation principale">
+    <a href="#apropos">À propos</a>
+    <a href="#projets">Projets</a>
+    <a href="#parcours">Parcours</a>
+    <a href="#certifications">Certifications</a>
+    <a href="#competences">Compétences</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="nav-right">
+    <div class="nav-badge">Stage / Alternance</div>
+    <a href="public/files/CV_Mathieu_Cuenca.docx" download class="nav-cv" aria-label="Télécharger le CV">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+      <span>CV</span>
+    </a>
+    <button class="nav-burger" id="navBurger" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="navLinks">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+</header>
+
+<main id="main">
+
+  <!-- ═════════ SECTION CINÉMATIQUE : une scène, une caméra, le scroll comme temps ═════════ -->
+  <section class="cinematic-scroll" id="top" aria-label="Présentation de Mathieu Cuenca" data-cinematic>
+    <div class="cinematic-stage" id="stage">
+
+      <!-- Monde : calques purement décoratifs (voir public/img/cinema/manifest.json) -->
+      <div class="world" aria-hidden="true">
+        <div class="frame" id="frame">
+          <img class="layer layer--sky"    src="public/img/cinema/00-sky.svg"          alt="" width="2496" height="2100" decoding="async"/>
+          <img class="layer layer--sea"    src="public/img/cinema/10-sea.svg"          alt="" width="2496" height="1560" decoding="async"/>
+          <img class="layer layer--mid"    src="public/img/cinema/20-midground.svg"    alt="" width="2496" height="1560" decoding="async"/>
+          <div class="layer layer--halo"></div>
+          <div class="layer laptop" id="laptop">
+            <img class="laptop-base" src="public/img/cinema/30-laptop-base.svg" alt="" width="2496" height="1560" decoding="async"/>
+            <img class="laptop-lid"  src="public/img/cinema/31-laptop-lid.svg"  alt="" width="2496" height="1560" decoding="async"/>
+          </div>
+          <img class="layer layer--occl layer--occl-l" src="public/img/cinema/40-occluder-left.svg"  alt="" width="2496" height="1560" decoding="async"/>
+          <img class="layer layer--occl layer--occl-r" src="public/img/cinema/41-occluder-right.svg" alt="" width="2496" height="1560" decoding="async"/>
+        </div>
+        <div class="floor"></div>
+      </div>
+      <div class="tint" aria-hidden="true"></div>
+      <img class="vignette" src="public/img/cinema/50-vignette.svg" alt="" width="2496" height="1560" aria-hidden="true" decoding="async"/>
+
+      <!-- Beat 0 : hero -->
+      <div class="beat beat--hero" id="accueil" data-beat="hero">
+        <div class="hero-copy">
+          <p class="hero-eyebrow">Développeur Web &amp; Logiciel</p>
+          <h1 class="hero-name">Mathieu <em>Cuenca</em></h1>
+          <p class="hero-role">
+            <span class="role">Développeur C#</span>
+            <span class="badge"><i aria-hidden="true"></i>Stage / Alternance</span>
+          </p>
+          <p class="hero-tagline">
+            Étudiant en <strong>BTS SIO — 2ème année</strong> option SLAM,
+            passionné par le développement d'applications web et desktop.
+            Basé à <strong>Sérignan (34)</strong>, disponible pour un <strong>stage ou une alternance</strong>.
+          </p>
+          <div class="hero-actions">
+            <a href="#contact" class="btn btn-gold">Me contacter</a>
+            <a href="public/files/CV_Mathieu_Cuenca.docx" download class="btn btn-cv">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+              Télécharger mon CV
+            </a>
+          </div>
+          <ul class="chips" aria-label="Technologies">
+            <li class="chip">C#</li>
+            <li class="chip">HTML / CSS</li>
+            <li class="chip">JavaScript</li>
+            <li class="chip">PHP / MVC</li>
+            <li class="chip">SQL</li>
+            <li class="chip">Python</li>
+            <li class="chip">BTS SIO SLAM</li>
+          </ul>
+        </div>
+        <a href="#apropos" class="hero-scroll" aria-label="Découvrir"><span>Découvrir</span><i aria-hidden="true"></i></a>
+      </div>
+
+      <!-- Beat A : À propos, dans la zone d'écran du laptop -->
+      <div class="beat beat--a" id="apropos" data-beat="a" tabindex="-1">
+        <div class="panel panel--a">
+          <div class="panel-a-text">
+            <p class="kicker">Qui suis-je ?</p>
+            <h2 class="heading">À <em>propos</em></h2>
+            <p class="lead">
+              Je voulais comprendre comment fonctionnent <em>les jeux et les sites</em> que j'utilisais.
+              J'ai fini par vouloir en construire moi-même.
+            </p>
+            <p class="panel-note">
+              J'aime les projets concrets, que l'on peut ouvrir, tester et améliorer — comme l'application de gestion de bons plans
+              réalisée en stage chez ADSL Informatique.
+            </p>
+            <ul class="facts" aria-label="En bref">
+              <li>BTS SIO SLAM · 2e année</li>
+              <li>Sérignan (34)</li>
+              <li class="fact-hot">Stage / Alternance</li>
+            </ul>
+          </div>
+          <figure class="portrait">
+            <img src="public/img/mathieu.jpg" width="890" height="1005" loading="lazy" decoding="async"
+                 alt="Portrait de Mathieu Cuenca : un jeune homme aux cheveux bruns courts, souriant, en tee-shirt clair devant un fond gris bleuté."/>
+            <i class="corner tl" aria-hidden="true"></i><i class="corner br" aria-hidden="true"></i>
+          </figure>
+        </div>
+      </div>
+
+      <!-- Beat B : Parcours & compétences, sur fond légèrement flouté et teinté -->
+      <div class="beat beat--b" id="parcours" data-beat="b" tabindex="-1">
+        <div class="panel panel--b">
+          <div class="panel-b-head">
+            <div>
+              <p class="kicker">Mon histoire</p>
+              <h2 class="heading">Parcours &amp; <em>compétences</em></h2>
+            </div>
+            <ul class="stats" aria-label="Chiffres clés">
+              <li><b>7</b><span>Projets</span></li>
+              <li><b>8</b><span>Certifications</span></li>
+              <li><b>6</b><span>Expériences</span></li>
+            </ul>
+          </div>
+          <div class="panel-b-grid">
+            <article class="b-col">
+              <h3 class="b-title">Stage — ADSL Informatique</h3>
+              <p class="b-meta">Sérignan · 2026</p>
+              <p>Application C# / MySQL de gestion des bons plans de tentationvoyage.fr.</p>
+              <p class="b-links"><a href="#parcours-detail">Parcours détaillé →</a></p>
+            </article>
+            <article class="b-col">
+              <h3 class="b-title">8 certifications OpenClassrooms</h3>
+              <ul class="mini-list">
+                <li>HTML5 &amp; CSS3</li><li>JavaScript</li><li>Python</li><li>C#</li>
+                <li>SQL</li><li>ML Engineering</li><li>Docker</li><li>TCP/IP</li>
+              </ul>
+              <p class="b-links"><a href="#certifications">Voir les certifications →</a></p>
+            </article>
+            <article class="b-col">
+              <h3 class="b-title">Compétences phares</h3>
+              <ul class="bars">
+                <li><span>C#</span><em>Avancé</em><i style="--w:80%"></i></li>
+                <li><span>PHP / MVC / POO</span><em>Avancé</em><i style="--w:80%"></i></li>
+                <li><span>SQL / MySQL</span><em>Avancé</em><i style="--w:80%"></i></li>
+              </ul>
+              <p class="b-links"><a href="#competences">Toutes les compétences →</a></p>
+            </article>
+          </div>
+        </div>
+      </div>
+
+      <!-- Beat rail : projets (+ bloc contact) -->
+      <div class="beat beat--rail" id="projets" data-beat="rail" tabindex="-1">
+        <div class="rail-wrap">
+          <div class="rail-head">
+            <div>
+              <p class="kicker">Réalisations</p>
+              <h2 class="heading">Mes <em>projets</em></h2>
+            </div>
+            <div class="rail-controls rail-ui" role="group" aria-label="Parcourir les projets">
+              <p class="rail-status" id="railStatus" role="status" aria-live="polite">Projet 1 sur 7</p>
+              <button type="button" class="rail-btn" id="railPrev" aria-label="Projet précédent" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+              <button type="button" class="rail-btn" id="railNext" aria-label="Projet suivant">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="project-filters rail-ui" role="group" aria-label="Filtrer les projets">
+      <!-- projects:filters:start -->
+        <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">Tous</button>
+        <button type="button" class="filter-btn" data-filter="desktop" aria-pressed="false">Desktop (C#)</button>
+        <button type="button" class="filter-btn" data-filter="web" aria-pressed="false">Web</button>
+        <button type="button" class="filter-btn" data-filter="poo" aria-pressed="false">POO &amp; Bibliothèques</button>
+      <!-- projects:filters:end -->
+          </div>
+
+          <div class="rail-viewport" id="railViewport" role="region" aria-label="Projets, faire défiler horizontalement" tabindex="0">
+            <ol class="rail-track" id="railTrack">
+      <!-- projects:cards:start -->
+      <li class="rail-card" data-cat="desktop">
+        <article class="card" aria-labelledby="proj-deezer">
+          <div class="card-top">
+            <span class="card-index" aria-hidden="true">01</span>
+            <span class="card-icon" aria-hidden="true">🎵</span>
+          </div>
+          <p class="card-type">Application Desktop — C#</p>
+          <h3 class="card-title" id="proj-deezer">Moteur de Recherche Deezer</h3>
+          <p class="card-summary">Application Windows de recherche d&#x27;artistes, d&#x27;albums et de morceaux via l&#x27;API Deezer, avec lecture de previews et favoris.</p>
+          <details class="card-more">
+            <summary>Description complète</summary>
+            <p>Application Windows permettant de rechercher des artistes, albums et morceaux via l&#x27;API Deezer. Interface graphique complète avec affichage des résultats, lecture de previews et gestion des favoris.</p>
+          </details>
+          <ul class="tags" aria-label="Technologies"><li class="tag">C#</li><li class="tag">WinForms</li><li class="tag">API REST</li><li class="tag">Deezer API</li><li class="tag">JSON</li></ul>
+          <div class="card-actions">
+            <a href="public/demos/deezer.html" class="btn btn-gold"><span aria-hidden="true">▶</span> Essayer en ligne</a>
+            <a href="public/files/MoteurRechercheDeezer_V5.exe" download class="btn btn-cv"><span aria-hidden="true">⬇</span> Télécharger .exe</a>
+          </div>
+        </article>
+      </li>
+      <li class="rail-card" data-cat="desktop">
+        <article class="card" aria-labelledby="proj-autoecole">
+          <div class="card-top">
+            <span class="card-index" aria-hidden="true">02</span>
+            <span class="card-icon" aria-hidden="true">🚗</span>
+          </div>
+          <p class="card-type">Application Desktop — C#</p>
+          <h3 class="card-title" id="proj-autoecole">Auto École 2025</h3>
+          <p class="card-summary">Logiciel de gestion d&#x27;auto-école : élèves, leçons, examens et statistiques, avec base de données intégrée.</p>
+          <details class="card-more">
+            <summary>Description complète</summary>
+            <p>Logiciel de gestion pour auto-école : suivi des élèves, planification des leçons, gestion des examens et statistiques de progression. Application complète avec base de données intégrée.</p>
+          </details>
+          <ul class="tags" aria-label="Technologies"><li class="tag">C#</li><li class="tag">WinForms</li><li class="tag">SQL</li><li class="tag">Base de données</li><li class="tag">CRUD</li></ul>
+          <div class="card-actions">
+            <a href="public/demos/autoecole.html" class="btn btn-gold"><span aria-hidden="true">▶</span> Essayer en ligne</a>
+            <a href="public/files/AutoEcole2025.exe" download class="btn btn-cv"><span aria-hidden="true">⬇</span> Télécharger .exe</a>
+          </div>
+        </article>
+      </li>
+      <li class="rail-card" data-cat="web">
+        <article class="card" aria-labelledby="proj-jeux">
+          <div class="card-top">
+            <span class="card-index" aria-hidden="true">03</span>
+            <span class="card-icon" aria-hidden="true">🎮</span>
+          </div>
+          <p class="card-type">Projet Web — En ligne</p>
+          <h3 class="card-title" id="proj-jeux">Plateforme de Jeux Web</h3>
+          <p class="card-summary">Jeux jouables directement dans le navigateur, conçus, développés et déployés de façon autonome.</p>
+          <details class="card-more">
+            <summary>Description complète</summary>
+            <p>Site web hébergeant des jeux jouables directement dans le navigateur. Conçu, développé et déployé de façon autonome.</p>
+          </details>
+          <ul class="tags" aria-label="Technologies"><li class="tag">HTML5</li><li class="tag">CSS3</li><li class="tag">JavaScript</li><li class="tag">Déploiement</li></ul>
+          <div class="card-actions">
+            <a href="https://cuencamathieu.com/gaming" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Visiter <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </li>
+      <li class="rail-card" data-cat="desktop">
+        <article class="card" aria-labelledby="proj-bonsplans">
+          <div class="card-top">
+            <span class="card-index" aria-hidden="true">04</span>
+            <span class="card-icon" aria-hidden="true">🧳</span>
+          </div>
+          <p class="card-type">Application Desktop — C# (Stage)</p>
+          <h3 class="card-title" id="proj-bonsplans">Gestion Lien Widget — Bons Plans</h3>
+          <p class="card-summary">Application Windows réalisée en stage chez ADSL Informatique pour gérer les bons plans de tentationvoyage.fr, livrée avec un installeur Inno Setup.</p>
+          <details class="card-more">
+            <summary>Description complète</summary>
+            <p>Projet réalisé pendant mon stage chez ADSL Informatique : application Windows pour gérer plus simplement les bons plans du site tentationvoyage.fr. Étude du site, conception de la base de données MySQL, interface, ajout / modification / suppression, filtres de recherche et campagne de tests. Livrée avec un installeur (Inno Setup).</p>
+          </details>
+          <ul class="tags" aria-label="Technologies"><li class="tag">C#</li><li class="tag">WinForms</li><li class="tag">MySQL</li><li class="tag">Gantt</li><li class="tag">Inno Setup</li><li class="tag">Stage</li></ul>
+          <div class="card-actions">
+            <a href="public/demos/bonsplans.html" class="btn btn-gold"><span aria-hidden="true">▶</span> Essayer en ligne</a>
+          </div>
+        </article>
+      </li>
+      <li class="rail-card" data-cat="web">
+        <article class="card" aria-labelledby="proj-techdefense">
+          <div class="card-top">
+            <span class="card-index" aria-hidden="true">05</span>
+            <span class="card-icon" aria-hidden="true">🛡️</span>
+          </div>
+          <p class="card-type">Boutique en ligne — PHP MVC &amp; C#</p>
+          <h3 class="card-title" id="proj-techdefense">TechDefense</h3>
+          <p class="card-summary">Boutique en ligne PHP MVC (catalogue, panier, administration, visionneuse 3D) et application C# associée sur la même base de données.</p>
+          <details class="card-more">
+            <summary>Description complète</summary>
+            <p>Boutique en ligne de matériel technologique et de défense (drones, cyber &amp; IA, optique…) : catalogue par catégories, panier, commande, contact et espace d&#x27;administration (produits, fournisseurs, clients, commandes), avec visionneuse 3D. Application Windows C# associée sur la même base de données.</p>
+          </details>
+          <ul class="tags" aria-label="Technologies"><li class="tag">PHP</li><li class="tag">MVC</li><li class="tag">MySQL</li><li class="tag">C#</li><li class="tag">WinForms</li></ul>
+          <div class="card-actions">
+            <a href="public/demos/techdefense.html" class="btn btn-gold"><span aria-hidden="true">▶</span> Essayer en ligne</a>
+            <a href="https://darkgoldenrod-curlew-140285.hostingersite.com" target="_blank" rel="noopener noreferrer" class="btn btn-gold">Visiter <span aria-hidden="true">↗</span></a>
+          </div>
+        </article>
+      </li>
+      <li class="rail-card" data-cat="poo">
+        <article class="card" aria-labelledby="proj-confiserie">
+          <div class="card-top">
+            <span class="card-index" aria-hidden="true">06</span>
+            <span class="card-icon" aria-hidden="true">🍬</span>
+          </div>
+          <p class="card-type">Bibliothèque C# — POO &amp; tests unitaires</p>
+          <h3 class="card-title" id="proj-confiserie">Confiserie Gourmande</h3>
+          <p class="card-summary">Modélisation orientée objet d&#x27;une confiserie, packagée dans la DLL « Btssio.Gourmandises » avec projet de tests unitaires.</p>
+          <details class="card-more">
+            <summary>Description complète</summary>
+            <p>Modélisation orientée objet d&#x27;une confiserie (classes métier, encapsulation, collections) packagée dans une DLL « Btssio.Gourmandises », avec projet de tests unitaires dédié.</p>
+          </details>
+          <ul class="tags" aria-label="Technologies"><li class="tag">C#</li><li class="tag">POO</li><li class="tag">DLL</li><li class="tag">Tests unitaires</li></ul>
+          <div class="card-actions">
+            <a href="public/demos/confiserie.html" class="btn btn-gold"><span aria-hidden="true">▶</span> Essayer en ligne</a>
+          </div>
+        </article>
+      </li>
+      <li class="rail-card" data-cat="poo">
+        <article class="card" aria-labelledby="proj-membres">
+          <div class="card-top">
+            <span class="card-index" aria-hidden="true">07</span>
+            <span class="card-icon" aria-hidden="true">👥</span>
+          </div>
+          <p class="card-type">Projet Web — PHP orienté objet</p>
+          <h3 class="card-title" id="proj-membres">Gestion de membres — POO PHP</h3>
+          <p class="card-summary">Gestion de clients et de membres en PHP objet, accès aux données en PDO et jeu de tests.</p>
+          <details class="card-more">
+            <summary>Description complète</summary>
+            <p>Gestion de clients et de membres en PHP objet : classes métier, couche d&#x27;accès aux données en PDO (classe modèle générique), configuration MySQL séparée et jeu de tests.</p>
+          </details>
+          <ul class="tags" aria-label="Technologies"><li class="tag">PHP</li><li class="tag">POO</li><li class="tag">PDO</li><li class="tag">MySQL</li></ul>
+          <div class="card-actions">
+            <a href="public/demos/membres.html" class="btn btn-gold"><span aria-hidden="true">▶</span> Essayer en ligne</a>
+          </div>
+        </article>
+      </li>
+      <!-- projects:cards:end -->
+            </ol>
+          </div>
+
+          <div class="cta-block rail-ui" id="contact-cta">
+            <p class="cta-text">Disponible pour un <strong>stage ou une alternance</strong> — Hérault ou remote.</p>
+            <div class="cta-actions">
+              <a href="mailto:matcuenca34@gmail.com" class="btn btn-gold">Envoyer un email →</a>
+              <a href="public/files/CV_Mathieu_Cuenca.docx" download class="btn btn-cv">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+                CV (.docx)
+              </a>
+              <a href="https://github.com/XVI-mathieu" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.896-.015 3.286 0 .322.216.694.825.576C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+                GitHub
+              </a>
+              <a href="#contact" class="link-more">Tous les contacts →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /stage -->
+  </section>
+
+  <!-- ═════════ SECTIONS EN FLUX NORMAL : tout le détail pour qui veut tout lire ═════════ -->
+
+  <section class="flow" id="apropos-detail" aria-labelledby="h-apropos-detail">
+    <div class="container">
+      <div class="sec-intro reveal">
+        <div>
+          <p class="kicker">Qui suis-je ?</p>
+          <h2 class="heading" id="h-apropos-detail">À <em>propos</em>, en détail</h2>
+        </div>
+      </div>
+      <p class="intro-phrase reveal">
+        Je suis à la recherche d'un <em>stage ou d'une alternance</em>
+        afin de mettre en pratique mes compétences en développement
+        et acquérir une <em>expérience professionnelle</em>
+        dans le domaine informatique.
+      </p>
+      <div class="about-grid">
+        <div class="about-text reveal">
+          <p class="about-lead">
+            Je m'appelle <strong>Mathieu</strong>, j'ai grandi à Sérignan et je me suis lancé dans l'informatique par <em>curiosité</em> :
+            à force de vouloir comprendre comment fonctionnent les jeux et les sites que j'utilisais, j'ai fini par vouloir en construire moi-même.
+          </p>
+          <p>
+            Aujourd'hui en <strong>BTS SIO — 2ème année</strong>, je conçois des applications Windows en C#, des sites web en PHP (MVC, POO)
+            et des jeux jouables en ligne. J'aime les projets concrets, que l'on peut ouvrir, tester et améliorer — comme l'application de gestion de bons plans
+            réalisée en stage chez ADSL Informatique.
+          </p>
+          <p>
+            Sportif (handball, vélo) et habitué du travail en équipe, j'apprécie autant la rigueur d'un code propre que l'énergie d'un projet mené à plusieurs.
+          </p>
+          <dl class="info-list">
+            <div><dt>Formation</dt><dd><em>BTS SIO — 2ème année</em></dd></div>
+            <div><dt>Option</dt><dd>SLAM (Solutions logicielles)</dd></div>
+            <div><dt>Localisation</dt><dd>Sérignan, Hérault (34)</dd></div>
+            <div><dt>Disponibilité</dt><dd><em>Stage / Alternance</em></dd></div>
+          </dl>
+          <div class="about-cta">
+            <a href="#projets" class="btn btn-gold">Voir mes projets</a>
+            <a href="#contact" class="btn btn-ghost">Me contacter</a>
+          </div>
+        </div>
+        <ul class="about-cards">
+          <li class="about-card reveal">
+            <span class="about-card-icon" aria-hidden="true">🧩</span>
+            <div><h3 class="about-card-title">Esprit de résolution</h3>
+            <p class="about-card-desc">Je décortique un problème, je teste, je corrige — du cahier des charges à l'application livrée avec son installeur.</p></div>
+          </li>
+          <li class="about-card reveal">
+            <span class="about-card-icon" aria-hidden="true">🤝</span>
+            <div><h3 class="about-card-title">Esprit d'équipe</h3>
+            <p class="about-card-desc">Handball, stages, emploi en restauration rapide : habitué à travailler en groupe, au contact des gens et sous rythme soutenu.</p></div>
+          </li>
+          <li class="about-card reveal">
+            <span class="about-card-icon" aria-hidden="true">🚀</span>
+            <div><h3 class="about-card-title">Autonomie &amp; curiosité</h3>
+            <p class="about-card-desc">Jeux web conçus et mis en ligne seul, certifications OpenClassrooms suivies en plus des cours.</p></div>
+          </li>
+          <li class="about-card reveal">
+            <span class="about-card-icon" aria-hidden="true">🛠️</span>
+            <div><h3 class="about-card-title">Full-stack débutant</h3>
+            <p class="about-card-desc">Desktop C#, web PHP / JavaScript, bases de données MySQL : une vision d'ensemble d'une application.</p></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="flow flow--alt" id="parcours-detail" aria-labelledby="h-parcours-detail">
+    <div class="container">
+      <div class="sec-intro reveal">
+        <div>
+          <p class="kicker">Mon histoire</p>
+          <h2 class="heading" id="h-parcours-detail">Parcours &amp; <em>expériences</em></h2>
+        </div>
+      </div>
+      <div class="parcours-grid">
+        <div class="parcours-col reveal">
+          <h3 class="parcours-col-title"><span aria-hidden="true">🎓</span> Formations</h3>
+          <ul class="timeline">
+            <li class="timeline-item actuel"><div class="timeline-title">BTS SIO option SLAM</div><div class="timeline-meta">Sérignan · 2025–2027</div><span class="timeline-badge">En cours</span></li>
+            <li class="timeline-item"><div class="timeline-title">Baccalauréat STMG</div><div class="timeline-meta">Sérignan · 2025</div></li>
+            <li class="timeline-item"><div class="timeline-title">Permis B</div><div class="timeline-meta">Béziers · 2024</div></li>
+            <li class="timeline-item"><div class="timeline-title">Brevet du Collège (BEPC)</div><div class="timeline-meta">Sérignan · 2020</div></li>
+            <li class="timeline-item"><div class="timeline-title">Permis AM (Moto)</div><div class="timeline-meta">Sauvian · 2020</div></li>
+          </ul>
+        </div>
+        <div class="parcours-col reveal">
+          <h3 class="parcours-col-title"><span aria-hidden="true">💼</span> Expériences</h3>
+          <ul class="timeline">
+            <li class="timeline-item"><div class="timeline-title">Stage — ADSL Informatique</div><div class="timeline-meta">Sérignan · 2026</div><div class="timeline-detail">Application C# / MySQL de gestion des bons plans de tentationvoyage.fr</div><span class="timeline-type stage">Stage</span></li>
+            <li class="timeline-item hot"><div class="timeline-title">Employé Polyvalent</div><div class="timeline-meta">McDonald's — Béziers · 2024</div><span class="timeline-type emploi">Emploi</span></li>
+            <li class="timeline-item"><div class="timeline-title">Stage — Pharmacie du Forum</div><div class="timeline-meta">Sérignan · 2024</div><span class="timeline-type stage">Stage</span></li>
+            <li class="timeline-item"><div class="timeline-title">Stage — La Main De Jeanne</div><div class="timeline-meta">Sérignan · 2023</div><span class="timeline-type stage">Stage</span></li>
+            <li class="timeline-item"><div class="timeline-title">Stage — Club de Handball Béziers</div><div class="timeline-meta">Béziers · 2022</div><span class="timeline-type stage">Stage</span></li>
+            <li class="timeline-item"><div class="timeline-title">Stage — Base ULM de Sauvian</div><div class="timeline-meta">Sauvian · 2020</div><span class="timeline-type stage">Stage</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="interets reveal">
+        <h3 class="interets-title">Centres d'intérêt</h3>
+        <ul class="interets-list">
+          <li class="interet-chip"><span aria-hidden="true">🤾</span> Handball</li>
+          <li class="interet-chip"><span aria-hidden="true">🚴</span> Vélo</li>
+          <li class="interet-chip"><span aria-hidden="true">🎮</span> Jeux Vidéo</li>
+          <li class="interet-chip"><span aria-hidden="true">🎌</span> Manga / Animé</li>
+          <li class="interet-chip"><span aria-hidden="true">🎬</span> Films &amp; Séries</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="flow" id="certifications" aria-labelledby="h-certifications">
+    <div class="container">
+      <div class="sec-intro reveal">
+        <div>
+          <p class="kicker">OpenClassrooms</p>
+          <h2 class="heading" id="h-certifications">Mes <em>certifications</em></h2>
+        </div>
+        <div class="sec-count" aria-hidden="true">08</div>
+      </div>
+      <ol class="cert-grid">
+        <li class="cert-card reveal"><div class="cert-card-top"><span class="cert-badge dev">Développement</span><span class="cert-num" aria-hidden="true">01</span></div><h3 class="cert-name">Créez votre site web avec HTML5 et CSS3</h3><p class="cert-meta"><span class="cert-status">Terminé</span><span class="cert-source">OpenClassrooms</span></p></li>
+        <li class="cert-card reveal"><div class="cert-card-top"><span class="cert-badge dev">Développement</span><span class="cert-num" aria-hidden="true">02</span></div><h3 class="cert-name">Apprenez à programmer avec JavaScript</h3><p class="cert-meta"><span class="cert-status">Terminé</span><span class="cert-source">OpenClassrooms</span></p></li>
+        <li class="cert-card reveal"><div class="cert-card-top"><span class="cert-badge dev">Développement</span><span class="cert-num" aria-hidden="true">03</span></div><h3 class="cert-name">Apprenez les bases du langage Python</h3><p class="cert-meta"><span class="cert-status">Terminé</span><span class="cert-source">OpenClassrooms</span></p></li>
+        <li class="cert-card reveal"><div class="cert-card-top"><span class="cert-badge dev">Développement</span><span class="cert-num" aria-hidden="true">04</span></div><h3 class="cert-name">Apprenez à programmer en C#</h3><p class="cert-meta"><span class="cert-status">Terminé</span><span class="cert-source">OpenClassrooms</span></p></li>
+        <li class="cert-card reveal"><div class="cert-card-top"><span class="cert-badge data">Data</span><span class="cert-num" aria-hidden="true">05</span></div><h3 class="cert-name">Requêtez une base de données avec SQL</h3><p class="cert-meta"><span class="cert-status">Terminé</span><span class="cert-source">OpenClassrooms</span></p></li>
+        <li class="cert-card reveal"><div class="cert-card-top"><span class="cert-badge data">Data</span><span class="cert-num" aria-hidden="true">06</span></div><h3 class="cert-name">Initiez-vous au ML Engineering</h3><p class="cert-meta"><span class="cert-status">Terminé</span><span class="cert-source">OpenClassrooms</span></p></li>
+        <li class="cert-card reveal"><div class="cert-card-top"><span class="cert-badge sys">Réseaux &amp; Infra</span><span class="cert-num" aria-hidden="true">07</span></div><h3 class="cert-name">Optimisez votre déploiement avec Docker</h3><p class="cert-meta"><span class="cert-status">Terminé</span><span class="cert-source">OpenClassrooms</span></p></li>
+        <li class="cert-card reveal"><div class="cert-card-top"><span class="cert-badge sys">Réseaux &amp; Infra</span><span class="cert-num" aria-hidden="true">08</span></div><h3 class="cert-name">Concevez votre réseau TCP/IP</h3><p class="cert-meta"><span class="cert-status">Terminé</span><span class="cert-source">OpenClassrooms</span></p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="flow flow--alt" id="competences" aria-labelledby="h-competences">
+    <div class="container">
+      <div class="sec-intro reveal">
+        <div>
+          <p class="kicker">Savoir-faire</p>
+          <h2 class="heading" id="h-competences">Mes <em>compétences</em></h2>
+        </div>
+        <div class="sec-count" aria-hidden="true">16</div>
+      </div>
+      <div class="skills-grid reveal">
+        <div class="skill-block">
+          <h3 class="skill-cat">Développement</h3>
+          <ul class="skill-list">
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">HTML5 / CSS3</span><span class="skill-lvl">Avancé</span></div><div class="skill-track"><div class="skill-fill dev" style="--w:80%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">JavaScript</span><span class="skill-lvl">Intermédiaire</span></div><div class="skill-track"><div class="skill-fill dev" style="--w:60%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">C#</span><span class="skill-lvl">Avancé</span></div><div class="skill-track"><div class="skill-fill dev" style="--w:80%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">Python</span><span class="skill-lvl">Intermédiaire</span></div><div class="skill-track"><div class="skill-fill dev" style="--w:60%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">PHP / MVC / POO</span><span class="skill-lvl">Avancé</span></div><div class="skill-track"><div class="skill-fill dev" style="--w:80%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">SQL / MySQL</span><span class="skill-lvl">Avancé</span></div><div class="skill-track"><div class="skill-fill data" style="--w:80%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">Git / GitHub</span><span class="skill-lvl">Intermédiaire</span></div><div class="skill-track"><div class="skill-fill dev" style="--w:60%"></div></div></li>
+          </ul>
+        </div>
+        <div class="skill-block">
+          <h3 class="skill-cat">Réseaux &amp; Infra</h3>
+          <ul class="skill-list">
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">Linux</span><span class="skill-lvl">Débutant</span></div><div class="skill-track"><div class="skill-fill sys" style="--w:40%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">VirtualBox</span><span class="skill-lvl">Débutant</span></div><div class="skill-track"><div class="skill-fill sys" style="--w:40%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">Cisco Packet Tracer</span><span class="skill-lvl">Débutant</span></div><div class="skill-track"><div class="skill-fill sys" style="--w:40%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">Docker</span><span class="skill-lvl">Débutant</span></div><div class="skill-track"><div class="skill-fill sys" style="--w:40%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">TCP/IP</span><span class="skill-lvl">Intermédiaire</span></div><div class="skill-track"><div class="skill-fill sys" style="--w:60%"></div></div></li>
+          </ul>
+        </div>
+        <div class="skill-block">
+          <h3 class="skill-cat">Soft Skills</h3>
+          <ul class="skill-list">
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">Communication</span><span class="skill-lvl">Expert</span></div><div class="skill-track"><div class="skill-fill soft" style="--w:100%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">Travail en équipe</span><span class="skill-lvl">Expert</span></div><div class="skill-track"><div class="skill-fill soft" style="--w:100%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">Rigueur &amp; Autonomie</span><span class="skill-lvl">Avancé</span></div><div class="skill-track"><div class="skill-fill soft" style="--w:80%"></div></div></li>
+            <li class="skill-row"><div class="skill-top"><span class="skill-name">Adaptabilité</span><span class="skill-lvl">Expert</span></div><div class="skill-track"><div class="skill-fill soft" style="--w:100%"></div></div></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="flow" id="contact" aria-labelledby="h-contact">
+    <div class="container">
+      <div class="sec-intro reveal">
+        <div>
+          <p class="kicker">Disponible</p>
+          <h2 class="heading" id="h-contact">Travaillons <em>ensemble</em></h2>
+        </div>
+      </div>
+      <div class="contact-wrap reveal">
+        <div>
+          <h3 class="contact-heading">Une opportunité<br/>à me proposer ?</h3>
+          <p class="contact-sub">
+            Actuellement étudiant en <strong>BTS SIO — 2ème année</strong>,
+            je suis à la recherche d'un <strong>stage</strong> ou d'une <strong>alternance</strong>
+            en développement web ou logiciel dans la région de l'Hérault ou en remote.<br/><br/>
+            N'hésitez pas à parcourir mes projets ou mon GitHub avant de me contacter.
+          </p>
+          <a href="mailto:matcuenca34@gmail.com" class="btn btn-gold">Envoyer un email →</a>
+          <a href="public/files/CV_Mathieu_Cuenca.docx" download class="cv-strip">
+            <span class="cv-strip-left">
+              <span class="cv-strip-icon" aria-hidden="true">📄</span>
+              <span>
+                <span class="cv-strip-title">Curriculum Vitæ — Mathieu Cuenca</span>
+                <span class="cv-strip-sub">Télécharger au format Word (.docx)</span>
+              </span>
+            </span>
+            <span class="cv-strip-arrow" aria-hidden="true">↓</span>
+          </a>
+        </div>
+        <div class="contact-meta">
+          <div class="contact-row has-copy">
+            <a href="mailto:matcuenca34@gmail.com" class="row-link">
+              <span class="contact-icon" aria-hidden="true">✉</span>
+              <span class="contact-row-content"><span class="contact-row-title">matcuenca34@gmail.com</span><span class="contact-row-sub">Email professionnel</span></span>
+            </a>
+            <button type="button" class="copy-btn" data-copy="matcuenca34@gmail.com" data-label="l'email" aria-label="Copier l'email">Copier</button>
+          </div>
+          <div class="contact-row has-copy">
+            <a href="tel:0609844398" class="row-link">
+              <span class="contact-icon" aria-hidden="true">📞</span>
+              <span class="contact-row-content"><span class="contact-row-title">06 09 84 43 98</span><span class="contact-row-sub">Téléphone</span></span>
+            </a>
+            <button type="button" class="copy-btn" data-copy="06 09 84 43 98" data-label="le numéro" aria-label="Copier le numéro">Copier</button>
+          </div>
+          <a href="https://github.com/XVI-mathieu" target="_blank" rel="noopener noreferrer" class="contact-row">
+            <span class="contact-icon" aria-hidden="true">
+              <svg width="15" height="15" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222 0 1.606-.015 2.896-.015 3.286 0 .322.216.694.825.576C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/></svg>
+            </span>
+            <span class="contact-row-content"><span class="contact-row-title">XVI-mathieu</span><span class="contact-row-sub">GitHub — Code &amp; projets</span></span>
+          </a>
+          <div class="contact-row no-link">
+            <span class="contact-icon" aria-hidden="true">📍</span>
+            <span class="contact-row-content"><span class="contact-row-title">48 rue Gambetta, 34410 Sérignan</span><span class="contact-row-sub">Localisation</span></span>
+          </div>
+          <a href="public/files/CV_Mathieu_Cuenca.docx" download class="contact-row">
+            <span class="contact-icon" aria-hidden="true">📄</span>
+            <span class="contact-row-content"><span class="contact-row-title">CV_Mathieu_Cuenca.docx</span><span class="contact-row-sub">Télécharger mon CV</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-left">© 2026 <span>Mathieu Cuenca</span> &nbsp;·&nbsp; Sérignan, Hérault (34)</div>
+  <div class="footer-right"><i class="footer-dot" aria-hidden="true"></i>Disponible — Stage / Alternance</div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="Retour en haut">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="cinema/js/config.js"></script>
+<script src="cinema/js/helpers.js"></script>
+<script src="cinema/js/engine.js"></script>
+<script src="cinema/js/rail.js"></script>
+<script src="cinema/js/ui.js"></script>
+</body>
+</html>
